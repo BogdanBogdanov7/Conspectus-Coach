@@ -13,8 +13,9 @@ T = TypeVar("T", bound=BaseModel)
 
 GEN_PROVIDER = os.getenv("GEN_PROVIDER", "ollama").lower()
 EMBED_PROVIDER = os.getenv("EMBED_PROVIDER", "ollama").lower()
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "bggpt:4b")
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "bggpt:12b")
 OLLAMA_EMBED_MODEL = os.getenv("OLLAMA_EMBED_MODEL", "bge-m3")
+
 
 @dataclass
 class LLMResponse:
@@ -23,20 +24,27 @@ class LLMResponse:
     output_tokens: int
     latency_sec: float
 
-def _build_messages(system:str, messages: list[dict]) -> list[dict]:
+
+def _build_messages(system: str, messages: list[dict]) -> list[dict]:
     full = []
     if system.strip():
         full.append({"role": "system", "content": system})
     full.extend(messages)
     return full
 
-def generate_text(system: str, messages: list[dict], temperature: float = 0.2, max_tokens: int = 1024,) -> LLMResponse:
+
+def generate_text(
+    system: str,
+    messages: list[dict],
+    temperature: float = 0.2,
+    max_tokens: int = 1024,
+) -> LLMResponse:
     if GEN_PROVIDER != "ollama":
         raise ValueError(f"Неподдържан GEN_PROVIDER: {GEN_PROVIDER}")
 
     t0 = time.perf_counter()
     resp = ollama.chat(
-        model=OLLAMA_MODEL, 
+        model=OLLAMA_MODEL,
         messages=_build_messages(system, messages),
         options={"temperature": temperature, "num_predict": max_tokens},
     )
@@ -49,7 +57,15 @@ def generate_text(system: str, messages: list[dict], temperature: float = 0.2, m
         latency_sec=round(dt, 2),
     )
 
-def generate_structured(system: str, messages:list[dict], schema: type[T], attempts: int=3, temperature: float=0.1, max_tokens: int=1024) -> T:
+
+def generate_structured(
+    system: str,
+    messages: list[dict],
+    schema: type[T],
+    attempts: int = 3,
+    temperature: float = 0.1,
+    max_tokens: int = 1024,
+) -> T:
     if GEN_PROVIDER != "ollama":
         raise ValueError(f"Неподдържан GEN_PROVIDER: {GEN_PROVIDER}")
 
@@ -71,23 +87,31 @@ def generate_structured(system: str, messages:list[dict], schema: type[T], attem
         )
         raw = resp["message"]["content"]
         try:
-            return schema.model_json_schema(raw)
-        except ValidationError as exec:
+            if isinstance(raw, dict):
+                return schema.model_validate(raw)
+            return schema.model_validate_json(raw)
+        except ValidationError as exc:
             last_error = exc
-            convo.append({"role": "assistant", "content": raw})
+            convo.append({"role": "assistant", "content": str(raw)})
             convo.append(
                 {
                     "role": "user",
                     "content": (
-                        f"Изходът не мина валидация (опит {attempt}/{attempts}: {exc}.)"
+                        f"Изходът не мина валидация (опит {attempt}/{attempts}): {exc}. "
                         "Поправи JSON обекта според схемата."
-                    )
+                    ),
                 }
             )
 
     raise RuntimeError(f"Неуспешно структурирано генериране след {attempts} опита: {last_error}")
 
-def stream_text(system: str, messages: list[dict], temperature: float = 0.3, max_tokens: int = 1024,) -> Iterator[str]:
+
+def stream_text(
+    system: str,
+    messages: list[dict],
+    temperature: float = 0.3,
+    max_tokens: int = 1024,
+) -> Iterator[str]:
     if GEN_PROVIDER != "ollama":
         raise ValueError(f"Неподдържан GEN_PROVIDER: {GEN_PROVIDER}")
 
@@ -102,6 +126,7 @@ def stream_text(system: str, messages: list[dict], temperature: float = 0.3, max
         if token:
             yield token
 
+
 def embed_texts(texts: list[str]) -> list[list[float]]:
     if not texts:
         return []
@@ -110,7 +135,6 @@ def embed_texts(texts: list[str]) -> list[list[float]]:
 
     resp = ollama.embed(model=OLLAMA_EMBED_MODEL, input=texts)
     embeddings = resp["embeddings"]
-
     for vec in embeddings:
         if len(vec) != 1024:
             raise ValueError(f"Очаквани 1024 измерения от {OLLAMA_EMBED_MODEL}, получени {len(vec)}")
