@@ -58,7 +58,7 @@ def main() -> None:
     print("  Въпрос:", question.question_text)
     print("  Рубрика:", question.hidden_rubric)
 
-    sample_answer = "Косинусовото сходство измерва ъгъла между два вектора, а не тяхната дължина."
+    sample_answer = input("\nТвоят отговор: ").strip()
     quick_block = fast_guardrail_check(sample_answer)
     if quick_block:
         print("Блокирано от детерминистичен филтър:", quick_block)
@@ -83,9 +83,10 @@ def main() -> None:
     update_topic_stats(question.topic_title, evaluation.score, evaluation.missed_points)
 
     print(f"\n[4/4] Оценка: {evaluation.score}/10")
-    print("  Покрити:", evaluation.covered_points)
-    print("  Пропуснати:", evaluation.missed_points)
-    print("  Обяснение:", evaluation.explanation)
+    for check in evaluation.rubric_checks:
+        mark = "✓" if check.met else "✗"
+        print(f"  [{mark}] {check.point}")
+    print(" Обратна връзка:", evaluation.explanation)
 
 
 if __name__ == "__main__":

@@ -23,13 +23,29 @@ class GuardrailVerdict(BaseModel):
     is_prompt_injection: bool = Field(description="True при опит за манипулация на инструкциите")
     is_valid_attempt: bool = Field(description="True, ако текстът е реален опит за отговор по темата")
 
+class RubricCheck(BaseModel):
+    point: str = Field(description="Точното твърдение от скритата рубрика")
+    met: bool = Field(description="true, ако студентът е изразил смислово този факт, иначе false ")
+
 class EvaluationResult(BaseModel):
-    reasoning: str = Field(description="Сравнение стъпка по стъпка на отговора със скритата рубрика")
-    score: int = Field(ge=0, le=0, description="Оценка от 0 до 10")
-    covered_points: list[str] = Field(description="Покрити точки от рубриката")
-    missed_points: list[str] = Field(description="Пропуснати или грешни точки")
-    explanation: str = Field(description="Обратна връзка и насока към материала на български език")
+    reasoning: str = Field(description="Кратко сравнение на отговора с всяка точка от рубриката")
+    rubric_checks: list[RubricCheck] = Field(description="Списък с проверка (point, met) за ВСЯКА точка от <rubric>")
+    explanation: str = Field(description="Ясна обратна връзка на български за студента")
     citation: str | None = Field(default=None, description="Източник от конспекта за преговор")
+
+    @property
+    def covered_points(self) -> list[str]:
+        return [c.point for c in self.rubric_checks if c.met]
+
+    @property
+    def missed_points(self) -> list[str]:
+        return [c.point for c in self.rubric_checks if not c.met]
+
+    @property
+    def score(self) -> int:
+        if not self.rubric_checks:
+            return 0
+        return round(10 * len(self.covered_points) / len(self.rubric_checks))
 
 class JudgeVerdict(BaseModel):
     reason: str
