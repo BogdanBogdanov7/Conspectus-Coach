@@ -1,4 +1,4 @@
-# Conspectus Coach
+# Conspectus Coach <img src="https://flagcdn.com/w40/gb.png" width="40" />
 
 ## Proposal
 
