@@ -53,6 +53,7 @@ def main() -> None:
         QUESTION_SYSTEM,
         build_question_messages(context, difficulty=2),
         GeneratedQuestion,
+        temperature=0.3
     )
     print(f"\n[3/4] Генериран въпрос ({question.source_citation}):")
     print("  Въпрос:", question.question_text)

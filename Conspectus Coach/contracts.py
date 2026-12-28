@@ -1,4 +1,7 @@
+from __future__ import annotations
 from pydantic import BaseModel, Field
+
+from typing import Optional #правеше проблеми заради версията на пайтъна
 
 class RetrievedChunk(BaseModel):
     chunk_id: str
@@ -31,7 +34,7 @@ class EvaluationResult(BaseModel):
     reasoning: str = Field(description="Кратко сравнение на отговора с всяка точка от рубриката")
     rubric_checks: list[RubricCheck] = Field(description="Списък с проверка (point, met) за ВСЯКА точка от <rubric>")
     explanation: str = Field(description="Ясна обратна връзка на български за студента")
-    citation: str | None = Field(default=None, description="Източник от конспекта за преговор")
+    citation: Optional[str] = Field(default=None, description="Източник от конспекта за преговор") #правеше проблеми заради версията на пайтъна
 
     @property
     def covered_points(self) -> list[str]:

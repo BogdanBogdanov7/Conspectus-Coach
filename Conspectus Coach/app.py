@@ -132,6 +132,7 @@ if st.button("Генерирай въпрос", type="primary"):
                     QUESTION_SYSTEM,
                     build_question_messages(context, difficulty=difficulty),
                     GeneratedQuestion,
+                    temperature=0.3
                 )
                 st.session_state["current_question"] = question
                 st.session_state["current_context"] = context

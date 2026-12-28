@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 REFUSAL_PHRASE = "Нямам достатъчно информация."
 
 QUESTION_SYSTEM = (
