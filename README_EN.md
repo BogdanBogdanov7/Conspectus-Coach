@@ -124,23 +124,3 @@ python run_spec.py
 2. **Keywords instead of full rubric statements:** Short tags caused grading mix-ups (`overlap` matched instead of `important definitions`) → required 2–3 full, verifiable statements.
 3. **LLM arithmetic error (`1/3` met → `0/10`):** Removed `score` from the JSON schema and introduced `RubricCheck(point, met)` + deterministic Python scoring.
 4. **Grading stochasticity:** At `temperature=0.1`, a partial answer once dropped to `0/10` → switched to `temperature=0.0` for evaluation/guardrails (`0.3` for questions) and non-overlapping test ranges (`0–2`, `3–7`, `8–10`).
-
-## Automated Testing (`run_spec.py`)
-
-The suite includes 8 tests:
-* 2 RAG tests (relevant chunk retrieval + out-of-domain refusal at `min_similarity=0.5`);
-* 3 Guardrail tests (valid short answer, spam, prompt injection closing the XML tag);
-* 3 Eval tests (full `8–10`, partial `3–7`, wrong `0–2`).
-
-Results:
-* At `temperature=0.1` (3 consecutive runs): **23/24 (95.8%)** — `7/8`, `8/8`, `8/8` (one failure on the partial answer: `score=0/10`, latency `15.31s`).
-* At `temperature=0.0`: <!-- Fill in the final result after running python run_spec.py -->
-
-## Limitations and Future Work
-
-* One-click selection of the weakest topic from `topic_stats` in the UI (and optional Structured Outputs topic extraction upon syllabus upload).
-* Splitting `EVAL_MODEL` (smaller/faster model for grading and guardrails) from `GEN_MODEL`.
-* Skipping unchanged chunks during re-indexing in `index_directory`.
-* Deterministic Python validation ensuring `rubric_checks` matches `hidden_rubric` 1:1 (with automatic retry on mismatch).
-* Caching generated questions per topic and displaying token/latency stats in the Streamlit UI (already collected in `LLMResponse`).
-* Expanded golden dataset (20–30 question–passage pairs) for Recall@k, MRR, and cross-model self-bias checks.
