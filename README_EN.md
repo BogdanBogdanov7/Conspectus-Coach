@@ -1,5 +1,5 @@
 # Conspectus Coach <img src="https://flagcdn.com/w40/gb.png" width="40" />
-
+[Българска версия](README.md)
 ## Proposal
 
 Students preparing for exams often read their study notes passively without timely feedback on which definitions, relationships, or details they have truly mastered. Standard chatbots frequently ask generic questions outside the course scope or grade inconsistently. **Conspectus Coach** addresses this with a structured, local-first examination loop grounded strictly in the student's own notes and running locally with open-weights models.
